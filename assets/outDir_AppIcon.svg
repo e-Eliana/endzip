@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" fill="none">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bgGrad" x1="120" y1="80" x2="900" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#131D33"/>
+      <stop offset="100%" stop-color="#0B111E"/>
+    </linearGradient>
+
+    <!-- Orange Folder Tab Gradient -->
+    <linearGradient id="orangeGrad" x1="110" y1="210" x2="720" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F78A2B"/>
+      <stop offset="50%" stop-color="#F1751E"/>
+      <stop offset="100%" stop-color="#E35B12"/>
+    </linearGradient>
+
+    <!-- Curved Arrow Gradient -->
+    <linearGradient id="arrowGrad" x1="360" y1="470" x2="850" y2="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DE4D12"/>
+      <stop offset="45%" stop-color="#F0721D"/>
+      <stop offset="100%" stop-color="#F99132"/>
+    </linearGradient>
+
+    <!-- White / Silver Layer Gradients -->
+    <linearGradient id="layerGrad1" x1="150" y1="400" x2="860" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#EAECEF"/>
+      <stop offset="100%" stop-color="#CFD5DC"/>
+    </linearGradient>
+
+    <linearGradient id="layerGrad2" x1="150" y1="560" x2="820" y2="710" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#E8EAED"/>
+      <stop offset="100%" stop-color="#CCD2D9"/>
+    </linearGradient>
+
+    <!-- Soft Drop Shadows -->
+    <filter id="dropShadow" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#050811" flood-opacity="0.45"/>
+    </filter>
+
+    <filter id="arrowShadow" x="-15%" y="-15%" width="135%" height="135%">
+      <feDropShadow dx="-2" dy="12" stdDeviation="14" flood-color="#050811" flood-opacity="0.55"/>
+    </filter>
+  </defs>
+
+  <!-- Rounded Squircle Icon Container -->
+  <rect x="44" y="44" width="936" height="936" rx="215" fill="url(#bgGrad)"/>
+  <rect x="45.5" y="45.5" width="933" height="933" rx="213.5" stroke="#FFFFFF" stroke-opacity="0.06" stroke-width="3"/>
+
+  <!-- Bottom Slanted Layer -->
+  <path d="M 272 566
+           L 788 566
+           C 812 566, 822 586, 807 605
+           L 732 692
+           C 716 710, 692 720, 668 720
+           L 172 720
+           C 148 720, 138 700, 153 681
+           L 215 604
+           C 231 582, 250 566, 272 566 Z"
+        fill="url(#layerGrad2)" filter="url(#dropShadow)"/>
+
+  <!-- Middle Slanted Layer -->
+  <path d="M 296 402
+           L 842 402
+           C 866 402, 876 422, 861 441
+           L 786 526
+           C 770 544, 746 554, 722 554
+           L 228 554
+           C 202 554, 182 563, 168 576
+           C 155 588, 139 575, 148 558
+           L 225 438
+           C 242 414, 268 402, 296 402 Z"
+        fill="url(#layerGrad1)" filter="url(#dropShadow)"/>
+
+  <!-- Top Orange Folder Tab -->
+  <path d="M 282 212
+           L 432 212
+           C 464 212, 488 228, 506 256
+           L 522 280
+           C 535 298, 554 306, 578 306
+           L 712 306
+           C 736 306, 756 320, 766 342
+           L 776 364
+           C 782 378, 772 392, 756 392
+           L 304 392
+           C 264 392, 232 410, 206 444
+           L 146 518
+           C 134 532, 112 528, 108 510
+           C 106 500, 109 488, 115 476
+           L 204 266
+           C 220 230, 248 212, 282 212 Z"
+        fill="url(#orangeGrad)" filter="url(#dropShadow)"/>
+
+  <!-- Dynamic Curved Export Arrow -->
+  <path d="M 358 456
+           C 482 478, 608 424, 686 304
+           L 652 272
+           C 638 258, 646 234, 666 232
+           L 832 214
+           C 852 212, 868 228, 864 248
+           L 826 406
+           C 821 426, 796 432, 783 417
+           L 754 384
+           C 658 498, 496 526, 358 456 Z"
+        fill="url(#arrowGrad)" filter="url(#arrowShadow)"/>
+</svg>

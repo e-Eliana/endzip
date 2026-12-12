@@ -1,0 +1,621 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>endZIP — Project Packager</title>
+<link rel="icon" type="image/svg+xml" href="assets/outDir_AppIcon.svg">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#090b12; --panel:#111522; --panel2:#171d2b;
+  --line:#293044; --text:#f1f2fa; --muted:#929bb0;
+  --accent:#9b83ff; --accent2:#7659ec;
+  --green:#65dfb5; --red:#ff8193; --yellow:#f5ca77;
+}
+:root[data-theme="light"] {
+  color-scheme:light;
+  --bg:#e8ebf0; --panel:#f0f2f5; --panel2:#e5e8ee;
+  --line:#cbd1dc; --text:#202a3b; --muted:#657187;
+  --accent:#7156d9; --accent2:#5b43bd;
+  --green:#168563; --red:#c84e63; --yellow:#a77820;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font:14px Inter,system-ui,sans-serif;min-height:100vh;
+}
+button,input,select{font:inherit}
+button{
+ border:1px solid var(--line);background:var(--panel2);
+ color:var(--text);padding:9px 13px;border-radius:9px;
+ cursor:pointer;transition:.18s;
+}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{
+ background:linear-gradient(135deg,var(--accent),var(--accent2));
+ color:white;border:0;font-weight:750;
+}
+.success{color:var(--green);border-color:var(--green)}
+input,select{
+ background:var(--panel2);color:var(--text);
+ border:1px solid var(--line);border-radius:9px;
+ padding:10px;min-width:0;
+}
+input:focus,select:focus{outline:1px solid var(--accent)}
+header{
+ height:64px;display:flex;align-items:center;
+ justify-content:space-between;padding:0 3vw;
+ border-bottom:1px solid var(--line);
+ background:var(--panel);
+ position:sticky;top:0;z-index:5;
+}
+.brand{display:flex;align-items:center;gap:11px}
+.brand img{width:34px;height:34px;object-fit:contain}
+.brandname{font-size:19px;font-weight:850;letter-spacing:-.7px}
+.brandsub{font-size:9px;letter-spacing:1.7px;color:var(--muted)}
+.header-right{display:flex;gap:9px;align-items:center}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+main{width:100%;padding:24px 3vw 40px}
+.hero{margin-bottom:20px}
+.eyebrow{font-size:10px;color:var(--accent);letter-spacing:2px;font-weight:800}
+h1{font-size:25px;letter-spacing:-.8px;margin:7px 0}
+.hero p{color:var(--muted);margin:0;font-size:13px}
+.layout{
+ display:grid;grid-template-columns:minmax(0,1fr) 320px;
+ gap:18px;align-items:start;
+}
+.left{display:grid;gap:15px;min-width:0}
+.card{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:13px;padding:17px;min-width:0;
+}
+.card-head{
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin-bottom:14px;
+}
+.card-kicker{font-size:9px;letter-spacing:1.5px;color:var(--accent);font-weight:800}
+.card-title{font-size:15px;font-weight:750;margin-top:3px}
+.status-pill{
+ font-size:10px;color:var(--green);border:1px solid var(--line);
+ padding:5px 8px;border-radius:20px;
+}
+.picker{
+ border:1px dashed var(--line);border-radius:11px;
+ padding:23px;text-align:center;background:var(--panel2);
+}
+.folder-icon{font-size:27px;color:var(--accent);margin-bottom:7px}
+.picker strong{display:block;font-size:14px}
+.picker p,.notice,.side-note{font-size:11px;color:var(--muted);line-height:1.6}
+.picker button{margin-top:8px}
+#folderInput{display:none}
+.selected-folder{
+ color:var(--green);font-size:11px;padding:11px 0;
+ overflow-wrap:anywhere;
+}
+.action-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.muted{font-size:11px;color:var(--muted)}
+.profile-options{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profile-option{
+ padding:13px;border:1px solid var(--line);
+ border-radius:10px;background:var(--panel2);cursor:pointer;
+}
+.profile-option:has(input:checked){border-color:var(--accent)}
+.profile-option strong{display:block;margin:5px 0}
+.profile-option p{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 0}
+.notice{
+ background:var(--panel2);padding:10px 12px;
+ border-radius:8px;margin-top:12px;
+}
+.toolbar{display:flex;gap:9px;margin-bottom:11px}
+.toolbar input{flex:1;width:100%}
+.toolbar select{max-width:190px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.filelist{
+ max-height:430px;overflow:auto;border:1px solid var(--line);
+ border-radius:9px;
+}
+.file{
+ display:grid;grid-template-columns:20px minmax(0,1fr) 80px 65px;
+ gap:9px;align-items:center;padding:10px;
+ border-bottom:1px solid var(--line);font-size:11px;
+}
+.file:last-child{border-bottom:0}
+.file-name{min-width:0}
+.basename{font-weight:700;overflow-wrap:anywhere}
+.file-path{font-size:10px;color:var(--muted);overflow-wrap:anywhere}
+.tag{font-size:9px;font-weight:750}
+.keep{color:var(--green)}.skip{color:var(--red)}.review{color:var(--yellow)}
+.file-size{text-align:right;color:var(--muted)}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+.right{display:grid;gap:14px;position:sticky;top:80px;min-width:0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.metric{
+ padding:12px;background:var(--panel2);border:1px solid var(--line);
+ border-radius:9px;
+}
+.metric b{display:block;font-size:21px;margin:6px 0}
+.metric span{font-size:9px;color:var(--muted);letter-spacing:1px}
+.metric-icon{color:var(--accent)}
+.progress{height:6px;background:var(--panel2);border-radius:10px;margin-top:15px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .2s}
+.progress-label{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:7px}
+.export-box{display:grid;gap:10px}
+.export-box h3{font-size:14px;margin:0}
+.export-box p{font-size:11px;color:var(--muted);margin:0}
+.export-box input,.export-box button{width:100%}
+.log{
+ height:190px;max-height:190px;overflow-y:auto;
+ font-size:10px;line-height:1.7;color:var(--muted);
+ overflow-wrap:anywhere;
+}
+.log div{padding:5px 0;border-bottom:1px solid var(--line)}
+footer{text-align:center;color:var(--muted);font-size:10px;padding:20px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ .right{position:static;grid-template-columns:1fr 1fr}
+ .right .card:first-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+ header{padding:0 13px}
+ main{padding:18px 12px}
+ .header-right .local-label{display:none}
+ .right{grid-template-columns:1fr}
+ .right .card:first-child{grid-column:auto}
+ .profile-options{grid-template-columns:1fr}
+ .toolbar{flex-direction:column}
+ .toolbar select{max-width:none}
+ .file{grid-template-columns:20px minmax(0,1fr) 65px}
+ .file-size{display:none}
+ .action-row{align-items:stretch;flex-direction:column}
+ h1{font-size:22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="brand">
+  <!-- Reemplazar PEGAR_BASE64_DEL_LOGO por el contenido íntegro del archivo de logo -->
+  <img id="logo" src="assets/outDir_AppIcon.svg" alt="endZIP">
+  <div>
+   <div class="brandname">endZIP</div>
+   <div class="brandsub">PROJECT PACKAGER</div>
+  </div>
+ </div>
+ <div class="header-right">
+  <span class="live-dot"></span>
+  <span class="muted local-label" id="localLabel">PROCESAMIENTO LOCAL</span>
+  <button id="language">ES</button>
+  <button id="theme" aria-label="Cambiar tema">☼</button>
+ </div>
+</header>
+
+<main>
+ <section class="hero">
+  <div class="eyebrow">WORKSPACE / PROJECT EXPORT</div>
+  <h1 id="heroTitle">Tu proyecto, listo para compartir.</h1>
+  <p id="heroText">Analizá carpetas, revisá los archivos y generá un paquete ZIP limpio. Todo el procesamiento ocurre en tu navegador.</p>
+ </section>
+
+ <div class="layout">
+  <div class="left">
+
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">PASO 01</div><div class="card-title" data-es="Seleccionar proyecto" data-en="Select project">Seleccionar proyecto</div></div>
+     <span class="status-pill">● LOCAL</span>
+    </div>
+    <div class="picker">
+     <div class="folder-icon">▱</div>
+     <strong id="folderName">Ninguna carpeta seleccionada</strong>
+     <p id="pickerText">Elegí la carpeta raíz. Se recorrerán también sus subcarpetas.</p>
+     <button class="primary" id="pick">＋ Seleccionar carpeta</button>
+     <input id="folderInput" type="file" webkitdirectory directory multiple>
+    </div>
+    <div class="selected-folder" id="selectionInfo">◈ Esperando una carpeta...</div>
+    <div class="action-row">
+     <span class="muted" id="scanHint">Después de seleccionar, iniciá el análisis.</span>
+     <button id="scan" class="primary" disabled>Analizar proyecto →</button>
+    </div>
+   </section>
+
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">PASO 02</div><div class="card-title" data-es="Configuración del paquete" data-en="Package settings">Configuración del paquete</div></div>
+    </div>
+    <div class="profile-options">
+     <label class="profile-option">
+      <input type="radio" name="profile" value="source" checked>
+      <strong>Source</strong>
+      <p data-es="Código, documentación, configuración y recursos. Excluye dependencias y cachés reconocibles." data-en="Code, documentation, configuration and assets. Excludes recognizable dependencies and caches.">Código, documentación, configuración y recursos. Excluye dependencias y cachés reconocibles.</p>
+     </label>
+     <label class="profile-option">
+      <input type="radio" name="profile" value="full">
+      <strong>Full</strong>
+      <p data-es="Conserva también directorios de compilación que Source normalmente omite." data-en="Also keeps build directories normally omitted by Source.">Conserva también directorios de compilación que Source normalmente omite.</p>
+     </label>
+    </div>
+    <div class="notice" id="profileNotice">Los directorios ambiguos como dist, build, out y vendor se conservan para revisión manual.</div>
+   </section>
+
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">PASO 03</div><div class="card-title" data-es="Archivos del proyecto" data-en="Project files">Archivos del proyecto</div></div>
+     <span class="muted" id="visible">0 archivos</span>
+    </div>
+    <div class="toolbar">
+     <input id="search" placeholder="⌕ Buscar archivos o rutas...">
+     <select id="filter">
+      <option value="all">Todos</option>
+      <option value="included">Incluidos</option>
+      <option value="excluded">Excluidos</option>
+      <option value="review">Revisar</option>
+      <option value="secret">Posibles secretos</option>
+     </select>
+    </div>
+    <div class="row" style="margin-bottom:11px">
+     <button id="all">Seleccionar visibles</button>
+     <button id="none">Desmarcar visibles</button>
+    </div>
+    <div class="filelist" id="files"><div class="empty">Seleccioná una carpeta para empezar.</div></div>
+    <div class="notice">La detección de archivos sensibles se basa en sus nombres, no garantiza encontrar secretos dentro de su contenido.</div>
+   </section>
+
+  </div>
+
+  <aside class="right">
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">RESUMEN</div><div class="card-title" data-es="Estado del proyecto" data-en="Project status">Estado del proyecto</div></div>
+    </div>
+    <div class="metrics">
+     <div class="metric"><div class="metric-icon">▤</div><b id="total">0</b><span>ARCHIVOS</span></div>
+     <div class="metric"><div class="metric-icon">✓</div><b id="included">0</b><span>INCLUIDOS</span></div>
+     <div class="metric"><div class="metric-icon">⊘</div><b id="excluded">0</b><span>EXCLUIDOS</span></div>
+     <div class="metric"><div class="metric-icon">◈</div><b id="size">0 B</b><span>TAMAÑO</span></div>
+    </div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="progress-label"><span id="status">Esperando análisis</span><span id="percent">0%</span></div>
+   </section>
+
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">PASO 04</div><div class="card-title" data-es="Exportar paquete" data-en="Export package">Exportar paquete</div></div>
+    </div>
+    <div class="export-box">
+     <h3>Crear archivo ZIP</h3>
+     <p>Generá un paquete con todos los archivos seleccionados.</p>
+     <input id="zipname" value="endZIP-project" aria-label="Nombre del ZIP">
+     <button class="success" id="export" disabled>↓ Generar ZIP</button>
+    </div>
+    <p class="side-note" id="exportStatus">Todavía no hay un paquete generado.</p>
+    <div class="notice">Los ZIP grandes pueden consumir mucha memoria del navegador. La compresión se realiza en memoria.</div>
+   </section>
+
+   <section class="card">
+    <div class="card-head">
+     <div><div class="card-kicker">ACTIVIDAD</div><div class="card-title">Registro del proceso</div></div>
+    </div>
+    <div class="log" id="log">endZIP iniciado. Esperando selección.</div>
+   </section>
+
+   <section class="card">
+    <div class="card-title">Información</div>
+    <p class="side-note">endZIP no envía tus archivos a ningún servidor. La selección, el análisis y la compresión se realizan localmente. JSZip se carga desde CDN y requiere conexión a Internet.</p>
+   </section>
+  </aside>
+ </div>
+</main>
+
+<footer>endZIP · PROJECT PACKAGER</footer>
+
+<script>
+"use strict";
+
+const $=id=>document.getElementById(id);
+const state={files:[],rootName:"",busy:false,ready:false,lang:"es"};
+
+const excludedDirs=new Set([
+ ".git",".svn","node_modules","bower_components",
+ ".next",".nuxt",".turbo",".parcel-cache",
+ "__pycache__",".pytest_cache",".mypy_cache",".ruff_cache",
+ ".cache","coverage","tmp","temp"
+]);
+
+const secretPatterns=[
+ /^\.env($|\.)/i,/^\.npmrc$/i,/^\.pypirc$/i,
+ /^credentials(\.|$)/i,/^secrets?(\.|$)/i,
+ /\.(pem|key|p12|pfx|keystore)$/i,
+ /^id_(rsa|ed25519|ecdsa)$/i,/(private|secret)[-_]?key/i
+];
+
+function log(msg){
+ const el=document.createElement("div");
+ el.textContent=new Date().toLocaleTimeString()+" · "+msg;
+ $("log").prepend(el);
+}
+
+function formatSize(n){
+ if(n<1024)return n+" B";
+ const u=["KB","MB","GB","TB"];let i=-1;
+ do{n/=1024;i++}while(n>=1024&&i<u.length-1);
+ return n.toFixed(1)+" "+u[i];
+}
+
+function profile(){
+ return document.querySelector('input[name="profile"]:checked')?.value||"source";
+}
+
+function isSecret(path){
+ const name=path.split("/").pop()||"";
+ return secretPatterns.some(r=>r.test(name));
+}
+
+function classify(path){
+ const parts=path.split("/").filter(Boolean).map(x=>x.toLowerCase());
+
+ if(isSecret(path))
+  return {status:"excluded",reason:"Posible archivo sensible",secret:true};
+
+ if(parts.some(p=>excludedDirs.has(p)))
+  return {status:"excluded",reason:"Dependencia, caché o metadatos",secret:false};
+
+ if(profile()==="source"&&parts.some(p=>p==="target"||p===".output"))
+  return {status:"excluded",reason:"Artefacto de compilación",secret:false};
+
+ if(parts.some(p=>["dist","build","out","vendor"].includes(p)))
+  return {status:"review",reason:"Directorio ambiguo",secret:false};
+
+ return {status:"included",reason:"Archivo del proyecto",secret:false};
+}
+
+$("pick").addEventListener("click",()=>{
+ if(!state.busy)$("folderInput").click();
+});
+
+$("folderInput").addEventListener("change",event=>{
+ const selected=Array.from(event.target.files||[]);
+ if(!selected.length){log("El selector no devolvió archivos.");return;}
+
+ const first=selected[0].webkitRelativePath||selected[0].name;
+ const root=first.split("/")[0];
+
+ state.rootName=root;
+ state.files=selected.map((file,index)=>{
+  const relative=file.webkitRelativePath||file.name;
+  const path=relative.includes("/")?relative.slice(relative.indexOf("/")+1):relative;
+  return {file,path,size:file.size,index,...classify(path)};
+ });
+
+ state.ready=false;
+ $("folderName").textContent=root;
+ $("selectionInfo").textContent="✓ "+selected.length+" archivos recibidos correctamente";
+ $("scan").disabled=false;
+ $("export").disabled=true;
+ $("status").textContent="Carpeta recibida";
+ $("percent").textContent="0%";
+ $("bar").style.width="0%";
+ $("files").innerHTML='<div class="empty">Carpeta cargada. Ahora presioná «Analizar proyecto».</div>';
+ updateStats();
+ log("Carpeta cargada: "+root+" · "+selected.length+" archivos.");
+ event.target.value="";
+});
+
+function updateStats(){
+ const included=state.files.filter(f=>!!f.selected);
+ $("total").textContent=state.files.length;
+ $("included").textContent=included.length;
+ $("excluded").textContent=state.files.length-included.length;
+ $("size").textContent=formatSize(included.reduce((s,f)=>s+f.size,0));
+}
+
+function getVisible(){
+ const q=$("search").value.toLowerCase().trim();
+ const filter=$("filter").value;
+ return state.files.filter(f=>{
+  const selected=!!f.selected;
+  const text=!q||f.path.toLowerCase().includes(q);
+  const matches=filter==="all"||
+   (filter==="included"&&selected)||
+   (filter==="excluded"&&!selected)||
+   (filter==="review"&&f.status==="review")||
+   (filter==="secret"&&f.secret);
+  return text&&matches;
+ });
+}
+
+function render(){
+ const box=$("files");
+ const list=getVisible();
+ box.replaceChildren();
+ $("visible").textContent=list.length+" archivos visibles";
+
+ if(!list.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="No hay archivos que coincidan con la búsqueda.";
+  box.append(empty);return;
+ }
+
+ for(const f of list){
+  const row=document.createElement("div");row.className="file";
+  const check=document.createElement("input");
+  check.type="checkbox";check.checked=!!f.selected;
+  check.disabled=!!f.secret;
+  check.addEventListener("change",()=>{
+   f.selected=check.checked;updateStats();render();
+  });
+
+  const name=document.createElement("div");name.className="file-name";
+  const base=document.createElement("div");base.className="basename";
+  base.textContent=f.path.split("/").pop();base.title=f.path;
+  const path=document.createElement("div");path.className="file-path";
+  path.textContent=f.path+" · "+f.reason;
+  name.append(base,path);
+
+  const tag=document.createElement("span");
+  tag.className="tag "+(f.secret?"skip":f.status==="review"?"review":f.selected?"keep":"skip");
+  tag.textContent=f.secret?"SENSIBLE":f.selected?"INCLUIR":"EXCLUIR";
+
+  const size=document.createElement("span");
+  size.className="file-size";size.textContent=formatSize(f.size);
+
+  row.append(check,name,tag,size);box.append(row);
+ }
+}
+
+$("scan").addEventListener("click",()=>{
+ if(state.busy)return;
+ if(!state.files.length){alert("Primero seleccioná una carpeta con archivos.");return;}
+
+ state.busy=true;$("scan").disabled=true;
+ $("status").textContent="Analizando...";
+ $("bar").style.width="15%";$("percent").textContent="15%";
+
+ try{
+  state.files=state.files.map(f=>{
+   const c=classify(f.path);
+   return {...f,...c,selected:!c.secret&&c.status!=="excluded"};
+  });
+  state.ready=true;
+  $("bar").style.width="100%";$("percent").textContent="100%";
+  $("status").textContent="Análisis completado";
+  updateStats();render();
+  $("export").disabled=!state.files.some(f=>f.selected);
+  log("Análisis completado · "+state.files.length+" archivos · perfil "+profile());
+ }catch(error){
+  console.error(error);log("Error de análisis: "+error.message);
+  $("status").textContent="Error";
+  alert("No se pudo analizar: "+error.message);
+ }finally{
+  state.busy=false;$("scan").disabled=false;
+ }
+});
+
+$("all").addEventListener("click",()=>{
+ getVisible().forEach(f=>{if(!f.secret)f.selected=true});
+ updateStats();render();
+});
+$("none").addEventListener("click",()=>{
+ getVisible().forEach(f=>f.selected=false);
+ updateStats();render();
+});
+$("search").addEventListener("input",render);
+$("filter").addEventListener("change",render);
+
+document.querySelectorAll('input[name="profile"]').forEach(r=>{
+ r.addEventListener("change",()=>{
+  if(!state.ready)return;
+  state.files=state.files.map(f=>{
+   const c=classify(f.path);
+   return {...f,...c,selected:!c.secret&&c.status!=="excluded"};
+  });
+  updateStats();render();
+  log("Perfil cambiado: "+profile());
+ });
+});
+
+$("export").addEventListener("click",async()=>{
+ if(state.busy)return;
+ if(!window.JSZip){
+  alert("No se pudo cargar JSZip. Revisá la conexión a Internet y recargá.");
+  return;
+ }
+
+ const selected=state.files.filter(f=>f.selected&&!f.secret);
+ if(!selected.length){alert("No hay archivos seleccionados.");return;}
+
+ state.busy=true;$("export").disabled=true;$("scan").disabled=true;
+ $("exportStatus").textContent="Preparando paquete...";
+ $("bar").style.width="0%";
+
+ try{
+  const zip=new JSZip();
+  selected.forEach(f=>zip.file(f.path,f.file));
+
+  const blob=await zip.generateAsync({
+   type:"blob",
+   compression:"DEFLATE",
+   compressionOptions:{level:5}
+  },meta=>{
+   $("bar").style.width=meta.percent+"%";
+   $("percent").textContent=Math.round(meta.percent)+"%";
+   $("exportStatus").textContent="Comprimiendo archivos: "+Math.round(meta.percent)+"%";
+  });
+
+  const name=($("zipname").value.trim()||"endZIP-project").replace(/\.zip$/i,"")+".zip";
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+
+  $("exportStatus").textContent="✓ ZIP creado: "+name+" · "+formatSize(blob.size);
+  $("status").textContent="Exportación completada";
+  log("Paquete generado: "+name+" · "+formatSize(blob.size));
+ }catch(error){
+  console.error(error);
+  $("exportStatus").textContent="Error: "+error.message;
+  log("Error al generar ZIP: "+error.message);
+  alert("No se pudo crear el ZIP: "+error.message);
+ }finally{
+  state.busy=false;
+  $("export").disabled=!state.files.some(f=>f.selected);
+  $("scan").disabled=false;
+ }
+});
+
+$("theme").addEventListener("click",()=>{
+ const light=document.documentElement.dataset.theme==="light";
+ document.documentElement.dataset.theme=light?"dark":"light";
+ $("theme").textContent=light?"☼":"☾";
+ localStorage.setItem("endzip-theme",light?"dark":"light");
+});
+const savedTheme=localStorage.getItem("endzip-theme")||"dark";
+document.documentElement.dataset.theme=savedTheme;
+$("theme").textContent=savedTheme==="dark"?"☼":"☾";
+
+const translations={
+ es:{
+  title:"Tu proyecto, listo para compartir.",
+  text:"Analizá carpetas, revisá los archivos y generá un paquete ZIP limpio. Todo el procesamiento ocurre en tu navegador.",
+  pick:"＋ Seleccionar carpeta", scan:"Analizar proyecto →",
+  hint:"Después de seleccionar, iniciá el análisis.",
+  waiting:"Ninguna carpeta seleccionada",
+  received:"archivos recibidos correctamente"
+ },
+ en:{
+  title:"Your project, ready to share.",
+  text:"Analyze folders, review files and create a clean ZIP package. Everything runs in your browser.",
+  pick:"＋ Select folder", scan:"Analyze project →",
+  hint:"After selecting, start the analysis.",
+  waiting:"No folder selected",
+  received:"files received successfully"
+ }
+};
+
+$("language").addEventListener("click",()=>{
+ state.lang=state.lang==="es"?"en":"es";
+ const t=translations[state.lang];
+ $("language").textContent=state.lang.toUpperCase();
+ $("heroTitle").textContent=t.title;
+ $("heroText").textContent=t.text;
+ $("pick").textContent=t.pick;
+ $("scan").textContent=t.scan;
+ $("scanHint").textContent=t.hint;
+ if(!state.rootName)$("folderName").textContent=t.waiting;
+ document.documentElement.lang=state.lang;
+ document.querySelectorAll("[data-es][data-en]").forEach(el=>{
+  el.textContent=el.dataset[state.lang];
+ });
+ log("Language: "+state.lang.toUpperCase());
+});
+
+updateStats();
+</script>
+</body>
+</html>
